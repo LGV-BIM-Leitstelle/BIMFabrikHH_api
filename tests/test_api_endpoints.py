@@ -185,8 +185,14 @@ class TestProcessesEndpoints:
             "use_dgm_elevation",
             "output_epsg",
             "basepoint",
+            "origin_mode",
         }
         assert self._lod_enum(data) == [1, 2, 3, 4]
+        assert data["inputs"]["origin_mode"]["schema"] == {
+            "type": "string",
+            "enum": ["absolute", "map_conversion", "site"],
+            "default": "absolute",
+        }
         assert set(
             data["inputs"]["basepoint"]["schema"]["$defs"]["BasepointParams"][
                 "properties"
@@ -485,6 +491,7 @@ class TestProcessExecution:
             ({"output_epsg": 4326}, "inputs"),
             ({"basepoint": {"x": 565012.0}}, "basepoint.y"),
             ({"output_epsg": 4326, "basepoint": {"x": 10.0, "y": 53.5}}, "inputs"),
+            ({"origin_mode": "local"}, "origin_mode"),
         ],
     )
     def test_execute_rejects_source_codes_and_invalid_crs_inputs(

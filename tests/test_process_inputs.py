@@ -54,6 +54,14 @@ def test_basepoint_is_checked_in_the_output_crs():
         ProcessInputs(bbox=BBOX, basepoint=gk).to_request_params(25832)
 
 
+def test_origin_mode_reaches_request_params():
+    assert ProcessInputs(bbox=BBOX).to_request_params(25832).origin_mode == "absolute"
+    request_params = ProcessInputs(bbox=BBOX, origin_mode="site").to_request_params(
+        25832
+    )
+    assert request_params.origin_mode == "site"
+
+
 def test_basepoint_reaches_request_params():
     request_params = ProcessInputs(
         bbox=BBOX, basepoint={"x": 565012.0, "y": 5933559.0}

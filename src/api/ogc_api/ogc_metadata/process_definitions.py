@@ -356,6 +356,17 @@ def create_ifc_process_definition(
                 "$defs": {"BasepointParams": defs["BasepointParams"]},
             },
         },
+        "origin_mode": {
+            "title": "Coordinates in the IFC",
+            "description": properties["origin_mode"]["description"],
+            "minOccurs": 0,
+            "maxOccurs": 1,
+            "schema": {
+                "type": "string",
+                "enum": properties["origin_mode"]["enum"],
+                "default": properties["origin_mode"]["default"],
+            },
+        },
     }
 
     return {

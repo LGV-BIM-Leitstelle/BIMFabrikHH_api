@@ -221,9 +221,10 @@ class TestTreeModelGeneration:
     def test_entered_basepoint_reaches_the_app(
         self, valid_request_params, sample_tree_data, task, app_name
     ):
-        """The trees apps take single kwargs, so the task must pass the Nullpunkt on."""
+        """The trees apps take single kwargs, so the task must pass the Nullpunkt and origin_mode on."""
         payload = valid_request_params.model_dump()
         payload["basepoint"] = {"x": 565012.0, "y": 5933559.0}
+        payload["origin_mode"] = "map_conversion"
         services = "src.api.ogc_api.services.generate_bim_modells"
         with patch(f"{services}.DataFetcher") as mock_fetcher_class, patch(
             f"{services}.DataProcessor"
@@ -248,6 +249,7 @@ class TestTreeModelGeneration:
             5933559.0,
             0.0,
         )
+        assert mock_app.build_ifc.call_args.kwargs["origin_mode"] == "map_conversion"
 
     @pytest.mark.parametrize(
         "task, app_name",

@@ -13,7 +13,10 @@ from typing import List, Optional
 from BIMFabrikHH_core.data_models.params_basepoint import BasepointParams
 from BIMFabrikHH_core.data_models.params_bbox import BoundingBoxParams
 from BIMFabrikHH_core.data_models.params_tree import Container, RequestParams
-from BIMFabrikHH_core.data_models.pydantic_georeferencing import check_projected_epsg
+from BIMFabrikHH_core.data_models.pydantic_georeferencing import (
+    OriginMode,
+    check_projected_epsg,
+)
 from pydantic import BaseModel, ConfigDict, model_validator
 
 _API_SET_FIELDS = ("source_epsg", "vertical_epsg")
@@ -44,6 +47,7 @@ class ProcessInputs(BaseModel):
     use_dgm_elevation: bool = deepcopy(_CORE_FIELDS["use_dgm_elevation"])
     output_epsg: Optional[int] = deepcopy(_CORE_FIELDS["output_epsg"])
     basepoint: Optional[BasepointParams] = deepcopy(_CORE_FIELDS["basepoint"])
+    origin_mode: OriginMode = deepcopy(_CORE_FIELDS["origin_mode"])
 
     @model_validator(mode="after")
     def _check_output_epsg(self) -> "ProcessInputs":
