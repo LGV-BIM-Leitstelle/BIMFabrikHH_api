@@ -62,6 +62,32 @@ def test_origin_mode_reaches_request_params():
     assert request_params.origin_mode == "site"
 
 
+def _origin_mode_slider(value):
+    return [
+        {
+            "containerId": "origin_mode",
+            "components": {
+                "origin_mode": {"title": "Koordinaten im IFC", "value": value}
+            },
+        }
+    ]
+
+
+@pytest.mark.parametrize(
+    ("value", "origin_mode"), [(1, "absolute"), (2, "map_conversion"), (3, "site")]
+)
+def test_origin_mode_slider_of_the_portal_reaches_request_params(value, origin_mode):
+    request_params = ProcessInputs(
+        bbox=BBOX, containers=_origin_mode_slider(value)
+    ).to_request_params(25832)
+    assert request_params.origin_mode == origin_mode
+
+
+def test_origin_mode_slider_must_be_1_to_3():
+    with pytest.raises(ValidationError, match="slider"):
+        ProcessInputs(bbox=BBOX, containers=_origin_mode_slider(4))
+
+
 def test_basepoint_reaches_request_params():
     request_params = ProcessInputs(
         bbox=BBOX, basepoint={"x": 565012.0, "y": 5933559.0}
