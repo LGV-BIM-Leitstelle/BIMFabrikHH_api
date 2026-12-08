@@ -58,6 +58,27 @@ def test_mastermodell_has_the_entered_nullpunkt(output_folder):
     assert psets["Pset_Objektinformation"]["_IDEbene1"] == "Nullpunktobjekt"
 
 
+@pytest.mark.parametrize("origin_mode", ["map_conversion", "site"])
+def test_mastermodell_in_local_coordinates(output_folder, origin_mode):
+    nullpunkt = (565012.25, 5933559.5, 12.5)
+    result = execute_generate_basepoint_model.delay(
+        {
+            "bbox": BBOX,
+            "basepoint": dict(zip("xyz", nullpunkt)),
+            "origin_mode": origin_mode,
+        }
+    ).get(timeout=30)
+
+    path = output_folder / result["model"]["filename"]
+    _, xyz = _nullpunkt(path)
+    (conversion,) = ifcopenshell.open(str(path)).by_type("IfcMapConversion")
+    shift = (conversion.Eastings, conversion.Northings, conversion.OrthogonalHeight)
+    if origin_mode == "map_conversion":
+        assert (xyz, shift) == (pytest.approx((0.0, 0.0, 0.0)), pytest.approx(nullpunkt))
+    else:
+        assert (xyz, shift) == (pytest.approx(nullpunkt), (0.0, 0.0, 0.0))
+
+
 def test_mastermodell_needs_no_umring_when_the_nullpunkt_is_entered(output_folder):
     result = execute_generate_basepoint_model.delay(
         {"basepoint": {"x": 565012.25, "y": 5933559.5}}

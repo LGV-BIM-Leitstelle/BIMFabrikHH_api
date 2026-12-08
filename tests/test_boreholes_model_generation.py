@@ -89,14 +89,15 @@ class TestBoreholesModelGeneration:
             mock_processor.return_value.parse.return_value = records
             mock_app.build_ifc.return_value = "/path/to/boreholes.ifc"
 
-            result = execute_generate_boreholes_model_rs.delay(
-                valid_boreholes_request_params.model_dump()
-            ).get(timeout=10)
+            payload = valid_boreholes_request_params.model_dump()
+            payload["origin_mode"] = "site"
+            result = execute_generate_boreholes_model_rs.delay(payload).get(timeout=10)
 
             kwargs = mock_app.build_ifc.call_args.kwargs
             assert mock_app.build_ifc.call_args.args[0] == records
             assert (kwargs["source_epsg"], kwargs["vertical_epsg"]) == (25832, 5783)
             assert kwargs["basepoint"] is None
+            assert kwargs["origin_mode"] == "site"
             assert result["model"]["filename"].startswith("Baugrundaufschluesse_rs_")
 
     def test_boreholes_model_without_xml(self, valid_boreholes_request_params):

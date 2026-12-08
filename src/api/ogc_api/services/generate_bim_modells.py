@@ -356,6 +356,7 @@ def execute_generate_tree_model(self, input_data: Dict[str, Any]) -> Dict[str, A
             output_epsg=request_params.output_epsg,
             vertical_epsg=DGM_TILE_VERTICAL_EPSG if tif_files is not None else None,
             basepoint=request_params.basepoint_xyz,
+            origin_mode=request_params.origin_mode,
         )
 
         logger.info(
@@ -420,6 +421,7 @@ def execute_generate_tree_model_rs(self, input_data: Dict[str, Any]) -> Dict[str
             vertical_epsg=DGM_TILE_VERTICAL_EPSG if tif_files is not None else None,
             basepoint=request_params.basepoint_xyz,
             basepoint_psets=extract_psets_basepoint(request_params.containers or []),
+            origin_mode=request_params.origin_mode,
         )
         if written is None:
             raise ValueError(TREES_IFC_FAILED_MESSAGE)
@@ -965,6 +967,7 @@ def execute_generate_boreholes_model_rs(
             vertical_epsg=request_params.vertical_epsg,
             basepoint=request_params.basepoint_xyz,
             basepoint_psets=extract_psets_basepoint(request_params.containers or []),
+            origin_mode=request_params.origin_mode,
         )
         if ifc_path is None:
             raise ValueError(BOREHOLES_IFC_FAILED_MESSAGE)
