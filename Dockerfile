@@ -34,24 +34,19 @@ FROM base AS builder
 
 WORKDIR /app
 
-# Copy project files
-COPY pyproject.toml poetry.lock* ./
+# Install from the lock file before copying application code so a code change
+# does not invalidate this layer. package-mode is false, so Poetry only needs
+# pyproject.toml and poetry.lock here. Dependencies come from PyPI.
+COPY pyproject.toml poetry.lock ./
+RUN poetry config virtualenvs.create false \
+    && poetry install --no-interaction --no-ansi --only main
+
 COPY src ./src
 COPY static ./static
 COPY templates ./templates
 COPY main.py ./
 COPY env.example ./.env
 COPY scripts ./scripts
-
-# Configure Poetry to not create a virtualenv
-RUN poetry config virtualenvs.create false
-
-# Install dependencies (including from GitHub)
-# Uses BuildKit secret to access private repos
-RUN --mount=type=secret,id=github_token \
-    git config --global url."https://$(cat /run/secrets/github_token)@github.com/".insteadOf "https://github.com/" && \
-    poetry install --no-interaction --no-ansi --only main && \
-    git config --global --unset url."https://$(cat /run/secrets/github_token)@github.com/".insteadOf
 
 
 # ---- Final stage ----
