@@ -55,3 +55,9 @@ Thumbs.db
 logs/
 monitoring/
 scripts/system_test_output/*
+
+# Coverage output
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
